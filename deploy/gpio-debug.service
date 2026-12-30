@@ -1,0 +1,14 @@
+[Unit]
+Description=GPIO debug web page
+Requires=pigpiod.service
+After=pigpiod.service network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/gpio-debug
+Environment=HOST=0.0.0.0 PORT=3000 SHUTDOWN_TIMEOUT=2
+ExecStart=/usr/local/bin/node build
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

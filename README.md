@@ -35,3 +35,7 @@ the network can drive the pins.
 - `src/lib/server/hub.ts`: owns the pins; modes, sending, and streaming to pages
 - `src/lib/server/uart.ts`: edges to bytes
 - `src/lib/encoding.ts`: text to bytes and back
+
+## License
+
+[MIT](LICENSE)

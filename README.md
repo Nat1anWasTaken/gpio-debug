@@ -33,7 +33,7 @@ The service file expects the user `pi`, the repo at `/home/pi/gpio-debug` and No
 Stop it with `sudo systemctl stop gpio-debug`, which puts every pin it changed back as it was. There is no sign-in: anyone on
 the network can drive the pins.
 
-`npm test` checks the UART decoder and the encodings; `npm run check` checks types.
+`npm test` checks the UART decoder, the encodings and the demo; `npm run check` checks types.
 
 ## Update
 
@@ -57,11 +57,18 @@ rm -rf ~/gpio-debug                 # wherever you cloned it
 This leaves Node and pigpio installed, and `pigpiod` may still be running. If nothing else uses
 it, stop it with `sudo systemctl disable --now pigpiod`.
 
+## Demo
+
+Add `?demo` to the address, as in `http://localhost:5173/?demo`, to try the page without a Pi.
+Every mode works on every pin but the reserved GPIO0 and GPIO1, with made-up signals and a UART
+device that echoes. It all runs in the browser: no real pin is read or changed.
+
 ## Layout
 
 - `src/lib/server/pigpio.ts`: pigpiod's socket protocol
 - `src/lib/server/hub.ts`: owns the pins; modes, sending, and streaming to pages
 - `src/lib/server/uart.ts`: edges to bytes
+- `src/lib/demo.ts`: the made-up Pi behind `?demo`
 - `src/lib/encoding.ts`: text to bytes and back
 
 ## License

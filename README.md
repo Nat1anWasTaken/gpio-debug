@@ -27,10 +27,35 @@ sudo systemctl start gpio-debug     # http://<pi>:3000
 sudo systemctl enable gpio-debug    # also at boot
 ```
 
-Stopping the service puts every pin it changed back as it was. There is no sign-in: anyone on
+The service file expects the user `pi`, the repo at `/home/pi/gpio-debug` and Node at
+`/usr/local/bin/node`. Edit it first if yours differ.
+
+Stop it with `sudo systemctl stop gpio-debug`, which puts every pin it changed back as it was. There is no sign-in: anyone on
 the network can drive the pins.
 
 `npm test` checks the UART decoder and the encodings; `npm run check` checks types.
+
+## Update
+
+From the repo:
+
+```sh
+git pull
+npm install && npm run build
+sudo cp deploy/gpio-debug.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo systemctl restart gpio-debug
+```
+
+## Remove
+
+```sh
+sudo systemctl disable --now gpio-debug
+sudo rm /etc/systemd/system/gpio-debug.service && sudo systemctl daemon-reload
+rm -rf ~/gpio-debug                 # wherever you cloned it
+```
+
+This leaves Node and pigpio installed, and `pigpiod` may still be running. If nothing else uses
+it, stop it with `sudo systemctl disable --now pigpiod`.
 
 ## Layout
 

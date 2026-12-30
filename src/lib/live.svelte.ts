@@ -1,5 +1,6 @@
 import { createContext } from 'svelte';
 import { toast } from '@cerulean-works/ui';
+import { Demo } from './demo';
 import {
 	mergeLog,
 	type Batch,
@@ -27,12 +28,27 @@ export class Live {
 	edges: Edge[] = [];
 
 	#source: EventSource | null = null;
+	/** Stands in for the Pi while the page is a demo; kept, so its pins stay as they were set. */
+	#demo: Demo | null = null;
+	#leaveDemo: (() => void) | null = null;
 	#clock: { pi: number; page: number; wall: number } | null = null;
 
 	/** Follows a pin, or only the states when null. */
-	open(gpio: number | null) {
+	open(gpio: number | null, demo = false) {
 		this.close();
 		this.clear();
+		if (demo) {
+			this.online = true;
+			this.connected = true;
+			this.#demo ??= new Demo();
+			this.#leaveDemo = this.#demo.follow(gpio, {
+				pins: (pins) => (this.pins = pins),
+				snapshot: (batch) => this.#restart(batch),
+				batch: (batch) => this.#take(batch)
+			});
+			return;
+		}
+		this.#demo = null;
 		const source = new EventSource(gpio === null ? '/api/stream' : `/api/stream?pin=${gpio}`);
 		this.#source = source;
 		source.onopen = () => (this.online = true);
@@ -42,18 +58,15 @@ export class Live {
 			this.pins = pins;
 			this.connected = connected;
 		});
-		source.addEventListener('snapshot', (e) => {
-			this.edges = [];
-			this.clear();
-			this.#clock = null;
-			this.#take(JSON.parse(e.data));
-		});
+		source.addEventListener('snapshot', (e) => this.#restart(JSON.parse(e.data)));
 		source.addEventListener('batch', (e) => this.#take(JSON.parse(e.data)));
 	}
 
 	close() {
 		this.#source?.close();
 		this.#source = null;
+		this.#leaveDemo?.();
+		this.#leaveDemo = null;
 	}
 
 	clear() {
@@ -62,6 +75,13 @@ export class Live {
 		this.log = [];
 		this.recent = [];
 		this.dropped = 0;
+	}
+
+	#restart(snapshot: Batch) {
+		this.edges = [];
+		this.clear();
+		this.#clock = null;
+		this.#take(snapshot);
 	}
 
 	#take({ now, edges, log, dropped }: Batch) {
@@ -92,6 +112,15 @@ export class Live {
 
 	/** Asks the Pi to do something; says why when it will not. */
 	async act(gpio: number, action: PinAction): Promise<boolean> {
+		if (this.#demo) {
+			try {
+				this.#demo.act(gpio, action);
+				return true;
+			} catch (error) {
+				toast.error((error as Error).message);
+				return false;
+			}
+		}
 		try {
 			const response = await fetch(`/api/pins/${gpio}`, {
 				method: 'POST',

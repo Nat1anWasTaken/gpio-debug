@@ -10,6 +10,7 @@
 		Slider,
 		hint
 	} from '@cerulean-works/ui';
+	import { page } from '$app/state';
 	import ByteLog from '#lib/components/ByteLog.svelte';
 	import EdgeLog from '#lib/components/EdgeLog.svelte';
 	import Pick from '#lib/components/Pick.svelte';
@@ -133,7 +134,7 @@
 	{:else if pin.owner !== null}
 		<EmptyState title="Receiving for GPIO{pin.owner}">
 			{#snippet actions()}
-				<Button href="/pin/{pin.owner}">Open GPIO{pin.owner}</Button>
+				<Button href="/pin/{pin.owner}{page.url.search}">Open GPIO{pin.owner}</Button>
 			{/snippet}
 		</EmptyState>
 	{:else}

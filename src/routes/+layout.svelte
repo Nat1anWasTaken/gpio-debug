@@ -12,7 +12,7 @@
 		setKeymap,
 		setSidebar
 	} from '@cerulean-works/ui';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Live, setLive } from '#lib/live.svelte.ts';
@@ -25,8 +25,12 @@
 	const live = setLive(new Live());
 
 	const open = $derived(page.params.gpio === undefined ? null : Number(page.params.gpio));
+	// With ?demo in the address, a made-up Pi inside the page answers instead of the real one.
+	const demo = $derived(page.url.searchParams.has('demo'));
 	$effect(() => {
-		live.open(open);
+		void [open, demo];
+		// The demo answers at once, and what it fills in must not run this again.
+		untrack(() => live.open(open, demo));
 		sidebar.chosen();
 	});
 	onMount(() => () => live.close());
@@ -41,14 +45,17 @@
 <div class="flex h-dvh">
 	<Sidebar path={page.url.pathname} label="Pins">
 		{#snippet header()}
-			<span class="flex-1 px-1 text-body font-medium">GPIO</span>
+			<span class="flex-1 px-1 text-body font-medium">
+				GPIO
+				{#if demo}<span class="font-normal text-muted-foreground">demo</span>{/if}
+			</span>
 			<SidebarToggle />
 		{/snippet}
 		<ul class="grid gap-px">
 			{#each live.pins ?? [] as pin (pin.gpio)}
 				<li>
 					<a
-						href="/pin/{pin.gpio}"
+						href="/pin/{pin.gpio}{page.url.search}"
 						aria-current={open === pin.gpio ? 'page' : undefined}
 						class="flex h-7 items-center gap-2 rounded-md px-2 text-body hover:bg-sidebar-accent/60 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
 					>

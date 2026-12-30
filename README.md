@@ -2,6 +2,9 @@
 
 A web page for poking at a Raspberry Pi's GPIO pins. Pick a pin, give it a mode, and watch it live.
 
+This is my final project for 嵌入式系統實驗(一) (CS111A), taught by 蔡明達 to class 資訊一甲 at
+Chung Yuan Christian University (CYCU, 中原大學).
+
 | Mode   | What it does                                                                                     |
 | ------ | ------------------------------------------------------------------------------------------------ |
 | Input  | Streams every level change, with an optional pull-up or pull-down                                |

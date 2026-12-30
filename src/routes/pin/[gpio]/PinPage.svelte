@@ -23,6 +23,7 @@
 		HEADER_PIN,
 		MAX_BIT_RATE,
 		PWM_FREQUENCIES,
+		isReserved,
 		type Mode,
 		type PinConfig,
 		type PinState
@@ -93,7 +94,13 @@
 	const receivers = $derived([
 		{ value: -1, label: `GPIO${pin.gpio} (same pin)` },
 		...(live.pins ?? [])
-			.filter((p) => p.gpio !== pin.gpio && !p.config && (p.owner ?? pin.gpio) === pin.gpio)
+			.filter(
+				(p) =>
+					p.gpio !== pin.gpio &&
+					!isReserved(p.gpio) &&
+					!p.config &&
+					(p.owner ?? pin.gpio) === pin.gpio
+			)
 			.map((p) => ({ value: p.gpio, label: `GPIO${p.gpio}` }))
 	]);
 </script>
@@ -117,7 +124,13 @@
 		{/if}
 	{/snippet}
 
-	{#if pin.owner !== null}
+	{#if isReserved(pin.gpio)}
+		<EmptyState
+			icon="lock"
+			title="Reserved for identifying HATs"
+			description="The Pi reads a HAT’s ID chip on GPIO0 and GPIO1, so their modes cannot be changed."
+		/>
+	{:else if pin.owner !== null}
 		<EmptyState title="Receiving for GPIO{pin.owner}">
 			{#snippet actions()}
 				<Button href="/pin/{pin.owner}">Open GPIO{pin.owner}</Button>

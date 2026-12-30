@@ -7,6 +7,7 @@ import {
 	MAX_SEND_BYTES,
 	MAX_SEND_SECONDS,
 	PWM_FREQUENCIES,
+	isReserved,
 	mergeLog,
 	type Batch,
 	type Edge,
@@ -268,6 +269,7 @@ class Hub {
 
 	#free(gpio: number): Pin {
 		const pin = this.#pins[gpio];
+		if (isReserved(gpio)) throw new PinError(`GPIO${gpio} is reserved for identifying HATs`);
 		if (pin.owner !== null) throw new PinError(`GPIO${gpio} is receiving for GPIO${pin.owner}`);
 		if (pin.sending) throw new PinError(`GPIO${gpio} is still sending`);
 		return pin;
@@ -290,7 +292,7 @@ class Hub {
 				throw new PinError(`The baud rate goes from ${min} to ${max}`);
 			if (config.rx === null) return;
 			const rx = this.#pins[config.rx];
-			if (!rx || config.rx === gpio) throw wrong('The receiving pin');
+			if (!rx || config.rx === gpio || isReserved(config.rx)) throw wrong('The receiving pin');
 			if (rx.config || (rx.owner !== null && rx.owner !== gpio))
 				throw new PinError(`GPIO${config.rx} is already in use here`);
 		}

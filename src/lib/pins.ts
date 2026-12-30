@@ -2,6 +2,9 @@
 
 export const GPIOS = Array.from({ length: 28 }, (_, i) => i);
 
+/** ID_SD and ID_SC, which identify a HAT at boot: pigpio reads them but refuses to change them. */
+export const isReserved = (gpio: number) => gpio <= 1;
+
 /** BCM GPIO number to its position on the 40-pin header. */
 export const HEADER_PIN: Record<number, number> = {
 	0: 27, 1: 28, 2: 3, 3: 5, 4: 7, 5: 29, 6: 31, 7: 26, 8: 24, 9: 21, 10: 19, 11: 23, 12: 32,
